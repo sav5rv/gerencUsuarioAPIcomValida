@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sucesso</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="d-flex justify-content-center align-items-center vh-100 bg-light">
+  <div class="card p-4 shadow text-center">
+    <h2 id="mensagem"></h2>
+    <a href="index.html" id="meuLink" class="btn btn-outline-primary mt-3">Sair</a>
+    <a href="outra-pagina.html" id="meuLink" class="btn btn-outline-primary mt-3">Clique aqui</a>
+  </div>
+<script>
+const API_BASE_URL = 'http://localhost:3000';
+const acessoId = localStorage.getItem("acessoId");
+console.log("Acesso ID:", acessoId);
+
+document.addEventListener("DOMContentLoaded", () => {
+  const link = document.getElementById("meuLink");
+  console.log("Link element:", link);
+  
+  if (link && acessoId) {
+    link.addEventListener("click", async (e) => {
+      e.preventDefault(); // evita navegação imediata
+      const href = e.target.href;
+
+      try {
+        // Registrar primeiro link clicado
+        await fetch(`${API_BASE_URL}/acessos/${acessoId}/primeiro-link`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ link: href })
+        });
+      } catch (err) {
+        console.error("Erro ao registrar link:", err);
+      }
+
+      // Redireciona para o link depois do registro
+      window.location.href = href;
+    });
+  }
+});
+</script>
+</body>
+</html>

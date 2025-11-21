@@ -1,0 +1,259 @@
+<!--index-api-->
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login de Usuário</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .form-container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    /* Toast fixado no canto superior direito */
+    .toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 2000;  
+    }
+  </style>
+</head>
+<body class="container d-flex justify-content-center align-items-center vh-100">
+
+  <div class="card p-4 shadow form-container">
+    <h2 class="text-center mb-4">Login</h2>
+
+    <!-- Formulário de Login -->
+    <form id="formLogin">
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" required value="vilmavproenca@gmail.com">
+      </div>
+      <div class="mb-3">
+        <label for="senha" class="form-label">Senha</label>
+        <input type="password" class="form-control" id="senha" required>
+      </div>
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary">Entrar</button>
+        <a href="cadastro-api.html" class="btn btn-secondary">Cadastrar</a>
+        <button type="button" id="btnEsqueciSenha" class="btn btn-link text-primary">Esqueci a Senha</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Container de Toast -->
+  <div class="toast-container">
+    <div id="toastMsg" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toastBody"></div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Recuperar Senha -->
+  <div class="modal fade" id="modalRecuperarSenha" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="formRecuperarSenha">
+          <div class="modal-header">
+            <h5 class="modal-title">Recuperar Senha</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-2">
+              <label for="recEmail" class="form-label">Email</label>
+              <input type="email" id="recEmail" class="form-control" required>
+            </div>
+            <div class="mb-2">
+              <label for="recCelular" class="form-label">Celular</label>
+              <input type="text" id="recCelular" class="form-control" placeholder="(xx) 12345-1234" required>
+            </div>
+            <div class="mb-2">
+              <label for="recNascimento" class="form-label">Data de Nascimento</label>
+              <input type="text" id="recNascimento" class="form-control" placeholder="DD-MM-YYYY" required>
+            </div>
+            <div id="recuperarMsg" class="mt-2"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Recuperar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE_URL = 'http://localhost:3000'; // Mude para a URL da sua API em produção
+
+    // Função utilitária para exibir Toasts
+    function showToast(message, type = "primary") {
+      const toastEl = document.getElementById("toastMsg");
+      const toastBody = document.getElementById("toastBody");
+
+      // Define a cor de fundo conforme o tipo
+      toastEl.className = `toast align-items-center text-bg-${type} border-0`;
+
+      toastBody.textContent = message;
+      const toast = new bootstrap.Toast(toastEl);
+      toast.show();
+    }
+
+    // Exibe mensagem salva no localStorage (se existir)
+    window.addEventListener("DOMContentLoaded", () => {
+      const msg = localStorage.getItem("msg");
+      const msgType = localStorage.getItem("msgType") || "primary";
+
+      if (msg) {
+        showToast(msg, msgType);
+        localStorage.removeItem("msg");
+        localStorage.removeItem("msgType");
+      }
+    });
+
+    // Evento de login
+    document.getElementById('formLogin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value;
+      const senha = document.getElementById('senha').value;
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, senha }),
+        });
+
+        const result = await response.json();
+        console.log('Resposta do login:', result);
+
+        if (response.ok) {
+          // Mensagem de sucesso
+          localStorage.setItem("msg", `Login bem-sucedido! Bem-vindo, ${result.usuario.nome}!`);
+          localStorage.setItem("msgType", "success");
+            // Salvar usuário e acessoId
+          localStorage.setItem("usuario", JSON.stringify(result.usuario));
+          localStorage.setItem("acessoId", result.acessoId); // <- ESSENCIAL
+
+          window.location.href = 'sucesso.html';
+        } else {
+          // Mensagem de erro
+          localStorage.setItem("msg", result.error || "Erro no login. Tente novamente.");
+          localStorage.setItem("msgType", "danger");
+          window.location.reload();
+        }
+
+      } catch (error) {
+        console.error('Erro na requisição de login:', error);
+        localStorage.setItem("msg", "Erro no servidor. Tente novamente mais tarde.");
+        localStorage.setItem("msgType", "warning");
+        window.location.reload();
+      }
+    });
+
+    // Máscara para celular e nascimento no modal
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.IMask) {
+        // Celular
+        IMask(document.getElementById('recCelular'), { mask: '(00) 00000-0000[0]' });
+        
+        // Nascimento
+        const nascimento = document.getElementById('recNascimento'); // ou 'nascimento' se for outro campo
+        IMask(nascimento, { mask: '00-00-0000' });
+
+        // Evento blur para completar o ano
+        nascimento.addEventListener('blur', () => {
+          let parts = nascimento.value.split('-'); // [dia, mes, ano]
+          if (parts.length === 3 && parts[2].length === 2) {
+            let ano = parseInt(parts[2], 10);
+            // Lógica de século: anos 00-49 → 2000+, 50-99 → 1900+
+            let fullYear = ano <= 49 ? 2000 + ano : 1900 + ano;
+            parts[2] = fullYear;
+            nascimento.value = parts.join('-');
+          }
+        });
+      }
+    });
+
+
+    const modalRecuperarSenha = new bootstrap.Modal(document.getElementById("modalRecuperarSenha"));
+
+    document.getElementById("btnEsqueciSenha").addEventListener("click", () => {
+      document.getElementById("formRecuperarSenha").reset();
+      document.getElementById("recuperarMsg").innerHTML = "";
+      modalRecuperarSenha.show();
+    });
+
+    document.getElementById("formRecuperarSenha").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("recEmail").value.trim();
+      const celular = document.getElementById("recCelular").value.trim();
+      const nascimento = document.getElementById("recNascimento").value.trim();
+      const msgDiv = document.getElementById("recuperarMsg");
+
+      try {
+        // Busca usuário pelo email
+        const response = await fetch(`${API_BASE_URL}/usuarios/email/${encodeURIComponent(email)}`);
+        const usuarios = await response.json();
+        console.log(usuarios);
+
+        // espera que o retorno do back seja um array
+        if (!Array.isArray(usuarios) || usuarios.length === 0) {
+          msgDiv.innerHTML = "<span class='text-danger'>Usuário não encontrado.</span>";
+          return;
+        }
+
+        const usuario = usuarios[0];
+
+        // Confirma celular e nascimento
+        if (usuario.celular === celular && usuario.nascimento === nascimento) {
+          msgDiv.innerHTML = `<span class='text-success'>Sua senha cadastrada é: <b>${usuario.senha}</b></span>`;
+        } else {
+          // Permite redefinir senha
+          msgDiv.innerHTML = `
+            <span class='text-warning'>Dados não conferem. Redefina sua senha abaixo:</span>
+            <div class="mt-2">
+              <input type="password" id="novaSenha" class="form-control mb-2" placeholder="Nova senha" minlength="8" required>
+              <button type="button" id="btnSalvarNovaSenha" class="btn btn-success btn-sm">Salvar Nova Senha</button>
+            </div>
+          `;
+
+          document.getElementById("btnSalvarNovaSenha").onclick = async () => {
+            const novaSenha = document.getElementById("novaSenha").value;
+            if (!novaSenha || novaSenha.length < 8) {
+              msgDiv.innerHTML += "<br><span class='text-danger'>A senha deve ter pelo menos 8 caracteres.</span>";
+              return;
+            }
+            // Atualiza senha via API
+            try {
+              const resp = await fetch(`${API_BASE_URL}/usuarios/${usuario._id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ...usuario, senha: novaSenha }),
+              });
+              if (resp.ok) {
+                msgDiv.innerHTML = "<span class='text-success'>Senha redefinida com sucesso!</span>";
+              } else {
+                msgDiv.innerHTML = "<span class='text-danger'>Erro ao redefinir senha.</span>";
+              }
+            } catch {
+              msgDiv.innerHTML = "<span class='text-danger'>Erro ao redefinir senha.</span>";
+            }
+          };
+        }
+      } catch (error) {
+        msgDiv.innerHTML = "<span class='text-danger'>Erro ao recuperar senha.</span>";
+      }
+    });
+  </script>
+  <script src="https://unpkg.com/imask@6.0.7/dist/imask.min.js"></script>
+</body>
+</html>

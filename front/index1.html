@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário Dinâmico Bootstrap</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles1.css"> 
+</head>
+<body>
+    <header class="bg-primary text-white p-4 mb-4">
+        <div class="container">
+            <h1>Bem-vindo à Minha Página de Exemplo</h1>
+        </div>
+    </header>
+    
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4 rounded">
+            <div class="container-fluid">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Início</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#formulario">Formulário</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <main id="formulario">
+            <form action="URL-para-enviar-dados" method="POST">
+                
+                <h2>Dados a Inserir</h2>
+                <p>Use o botão abaixo para adicionar novas seções de dados (Cartões).</p>
+
+                <div id="cards-container" class="row g-4">
+                    </div>
+
+                <button type="button" class="btn btn-success mt-4 mb-5" onclick="adicionarSecao()">
+                    <i class="bi bi-plus-circle-fill me-2"></i> Adicionar Nova Seção (+)
+                </button>
+                
+                <button type="submit" class="btn btn-primary btn-lg mt-4">Enviar Dados</button>
+            </form>
+        </main>
+    </div>
+
+    <template id="card-template">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-info">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">Seção de Dados <span class="card-index">#1</span></h3>
+                    <button type="button" class="btn-close btn-close-white" aria-label="Remover" onclick="removerSecao(this)"></button>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2 mb-3 border-bottom pb-2">
+                        <div class="col-md-12">
+                            <label for="select_dinamico_{{index}}" class="form-label">Enquadramento:</label>
+                            <select id="select_dinamico_{{index}}" name="select_dinamico_{{index}}" class="form-select" required>
+                                <option value="">-- Selecione --</option>
+                                <option value="Teste ativo">Teste ativo</option>
+                                <option value="RIASP">RIASP</option>
+                                <option value="Sangue">Sangue</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <!--<h5 class="card-subtitle mb-2 text-muted">Tipo do Veículo</h5>-->
+                        
+                        <div class="col-12 col-lg-2">
+                            <label for="ap_{{index}}" class="form-label">AP</label>
+                            <input type="number" class="form-control" id="ap_{{index}}" name="ap_{{index}}" placeholder="total" maxlength="4" required>
+                        </div>
+                        
+                        <div class="col-12 col-lg-2">
+                            <label for="ca_{{index}}" class="form-label">CA</label>
+                            <input type="number" class="form-control" id="ca_{{index}}" name="ca_{{index}}" placeholder="total" maxlength="4" required>
+                        </div>
+                        
+                        <div class="col-12 col-lg-2">
+                            <label for="oa_{{index}}" class="form-label">OA</label>
+                            <input type="number" class="form-control" id="oa_{{index}}" name="oa_{{index}}" placeholder="total" maxlength="4" required>
+                        </div>
+                        
+                        <div class="col-12 col-lg-2">
+                            <label for="mt_{{index}}" class="form-label">MT</label>
+                            <input type="number" class="form-control" id="mt_{{index}}" name="mt_{{index}}" placeholder="total" maxlength="4" required>
+                        </div>
+                        
+                        <div class="col-12 col-lg-2">
+                            <label for="outro_{{index}}" class="form-label">Outro</label>
+                            <input type="number" class="form-control" id="outro_{{index}}" name="outro_{{index}}" placeholder="total" maxlength="4" required>
+                        </div>
+
+                        <div class="col-12 col-lg-2">
+                            <label for="soma_{{index}}" class="form-label">Soma</label>
+                            <input type="number" class="form-control" id="soma_{{index}}" name="soma_{{index}}" placeholder="total" maxlength="4" required>
+                        </div>                            
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <script>
+        let counter = 0; // Contador para garantir IDs e nomes únicos
+        
+        /**
+         * Adiciona uma nova seção de cartão ao formulário.
+         */
+        function adicionarSecao() {
+            counter++; // Incrementa o contador para o novo ID único
+            
+            // 1. Obtém o modelo (template)
+            const template = document.getElementById('card-template');
+            // 2. Clona o conteúdo do modelo
+            const cardClone = template.content.cloneNode(true);
+            
+            // 3. Obtém o contêiner onde os cartões serão adicionados
+            const container = document.getElementById('cards-container');
+            
+            // 4. Personaliza o clone para ter IDs e nomes únicos
+            // Vamos usar uma string de HTML para fazer as substituições mais facilmente
+            let htmlContent = cardClone.querySelector('.col-lg-6').outerHTML;
+
+            // Substitui o placeholder {{index}} por um valor único (o contador)
+            const uniqueId = counter;
+            htmlContent = htmlContent.replace(/\{\{index\}\}/g, uniqueId);
+            
+            // 5. Atualiza o número no cabeçalho do cartão
+            const newCard = document.createElement('div');
+            newCard.innerHTML = htmlContent;
+            newCard.querySelector('.card-index').textContent = `#${uniqueId}`;
+            
+            // Define um ID para o cartão para facilitar a remoção
+            newCard.querySelector('.col-lg-6').id = `card-${uniqueId}`;
+
+            // 6. Adiciona o novo cartão ao contêiner
+            container.appendChild(newCard.firstChild);
+        }
+
+        /**
+         * Remove uma seção de cartão do formulário.
+         * @param {HTMLElement} button - O botão de fechar clicado.
+         */
+        function removerSecao(button) {
+            // Encontra o elemento pai mais próximo com a classe 'col-lg-6' (o cartão)
+            const cardElement = button.closest('.col-lg-6');
+            if (cardElement) {
+                cardElement.remove();
+            }
+        }
+        
+        // Adiciona um cartão inicial ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            adicionarSecao();
+        });
+
+        <a href="outra-pagina.html" id="meuLink" class="btn btn-primary">Clique aqui</a>
+
+
+const API_BASE_URL = 'http://localhost:3000';
+const acessoId = localStorage.getItem("acessoId");
+
+document.addEventListener("DOMContentLoaded", () => {
+  const link = document.getElementById("meuLink");
+  
+  if (link && acessoId) {
+    link.addEventListener("click", async (e) => {
+      e.preventDefault(); // evita navegação imediata
+      const href = e.target.href;
+
+      try {
+        // Registrar primeiro link clicado
+        await fetch(`${API_BASE_URL}/acessos/${acessoId}/primeiro-link`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ link: href })
+        });
+      } catch (err) {
+        console.error("Erro ao registrar link:", err);
+      }
+
+      // Redireciona para o link depois do registro
+      window.location.href = href;
+    });
+  }
+});
+
+    </script>
+</body>
+</html>
